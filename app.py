@@ -4,20 +4,20 @@ Analyzes social media text using VADER sentiment analysis
 """
 
 import streamlit as st
-import pandas as pd
-from sentiment_analyzer import SentimentAnalyzer
+
 from data_handler import (
+    create_results_dataframe,
+    export_to_csv,
     get_sample_data,
     parse_uploaded_file,
-    create_results_dataframe,
-    export_to_csv
 )
+from sentiment_analyzer import SentimentAnalyzer
 from visualizations import (
-    create_sentiment_pie_chart,
-    create_sentiment_bar_chart,
+    create_confidence_distribution,
     create_score_distribution_chart,
+    create_sentiment_bar_chart,
+    create_sentiment_pie_chart,
     create_wordcloud,
-    create_confidence_distribution
 )
 
 # Page configuration
@@ -215,11 +215,15 @@ elif analysis_mode == "Batch Analysis":
                     st.session_state.show_results = True
 
     with tab2:
-        st.markdown("Upload a CSV or TXT file containing texts to analyze")
+        st.markdown("Upload a CSV, JSON, JSONL, or TXT file containing texts to analyze")
         uploaded_file = st.file_uploader(
             "Choose a file",
-            type=['csv', 'txt'],
-            help="CSV: should have a column named 'text', 'content', 'post', or 'tweet'\nTXT: one text per line"
+            type=['csv', 'json', 'jsonl', 'txt'],
+            help=(
+                "Structured files: supports text, content, tweet, Tweet Text, "
+                "tweetText, reply_text, and full_text columns\n"
+                "TXT: one text per line"
+            )
         )
 
         if uploaded_file:

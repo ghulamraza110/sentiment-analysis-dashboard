@@ -8,6 +8,7 @@ A comprehensive web-based sentiment analysis tool for analyzing social media tex
 
 - **Real-time Sentiment Analysis**: Analyze individual texts instantly  
 - **Batch Processing**: Analyze multiple texts at once  
+- **Xquik & TweetClaw Imports**: Analyze reviewed CSV, JSON, and JSONL exports
 - **Sample Data**: Pre-loaded dataset for testing  
 - **Interactive Visualizations**:
   - Sentiment distribution pie charts  
@@ -78,8 +79,19 @@ Open your browser to the URL shown (typically `http://localhost:8501`)
 ### Choose analysis mode:
 
 - **Single Text**: Analyze one text at a time  
-- **Batch Analysis**: Analyze multiple texts via manual input or file upload  
+- **Batch Analysis**: Analyze multiple texts via manual input or file upload
 - **Sample Data**: Use pre-loaded sample posts  
+
+### Import Xquik & TweetClaw Exports
+
+1. Export the reviewed social media results.
+2. Open **Batch Analysis** and select **File Upload**.
+3. Upload a CSV, JSON, or JSONL file.
+4. Review the preview, then select **Analyze File**.
+
+The importer recognizes Xquik's `Tweet Text` CSV header and `tweetText`
+JSON field. It also recognizes `reply_text`, `replyText`, and `full_text`.
+Imported text is treated as data only. Review untrusted exports before upload.
 
 ### View results:
 
@@ -170,7 +182,8 @@ Detailed Scores:
 ### Batch Analysis
 
 - Manual input (multiple lines)  
-- File upload (CSV/TXT)  
+- File upload (CSV, JSON, JSONL, or TXT)
+- Case-insensitive file extensions
 - Analyze up to hundreds of texts  
 - Comprehensive statistics  
 
@@ -216,6 +229,12 @@ This is an educational project demonstrating sentiment analysis concepts. Feel f
 ## 📄 License
 
 This project is for educational purposes. Feel free to use and modify as needed.
+
+---
+
+## Independence
+
+Xquik is an independent third-party service. Not affiliated with X Corp. "Twitter" and "X" are trademarks of X Corp.
 
 ---
 
