@@ -3,9 +3,22 @@ Data handling utilities for sentiment analysis
 Manages sample datasets and file uploads
 """
 
-import pandas as pd
-from typing import List, Optional
 import io
+from typing import List, Optional
+
+import pandas as pd
+
+TEXT_COLUMN_KEYS = [
+    'text',
+    'content',
+    'post',
+    'tweet',
+    'message',
+    'review',
+    'tweettext',
+    'replytext',
+    'fulltext',
+]
 
 
 def get_sample_data() -> pd.DataFrame:
@@ -77,31 +90,84 @@ def get_sample_data() -> pd.DataFrame:
 
 def parse_uploaded_file(uploaded_file) -> Optional[List[str]]:
     """
-    Parse uploaded CSV or TXT file and extract texts
+    Parse an uploaded CSV, JSON, JSONL, or TXT file and extract texts
     """
     try:
-        if uploaded_file.name.endswith('.csv'):
-            df = pd.read_csv(uploaded_file)
-            # Try to find text column (common names)
-            text_columns = ['text', 'content', 'post', 'tweet', 'message', 'review']
-            for col in text_columns:
-                if col in df.columns:
-                    return df[col].dropna().tolist()
-            # If no standard column found, use first column
-            return df.iloc[:, 0].dropna().tolist()
+        file_name = uploaded_file.name.lower()
+        raw_data = uploaded_file.getvalue()
 
-        elif uploaded_file.name.endswith('.txt'):
-            content = uploaded_file.read().decode('utf-8')
-            # Split by newlines and filter empty lines
-            texts = [line.strip() for line in content.split('\n') if line.strip()]
-            return texts
+        if file_name.endswith('.csv'):
+            return extract_texts_from_dataframe(
+                pd.read_csv(io.BytesIO(raw_data))
+            )
 
-        else:
-            return None
+        if file_name.endswith('.jsonl'):
+            return extract_texts_from_dataframe(
+                pd.read_json(io.BytesIO(raw_data), lines=True)
+            )
 
-    except Exception as e:
-        print(f"Error parsing file: {e}")
+        if file_name.endswith('.json'):
+            return extract_texts_from_dataframe(
+                pd.read_json(io.BytesIO(raw_data))
+            )
+
+        if file_name.endswith('.txt'):
+            content = raw_data.decode('utf-8')
+            return [
+                line.strip()
+                for line in content.splitlines()
+                if line.strip()
+            ]
+
         return None
+
+    except (AttributeError, IndexError, UnicodeDecodeError, ValueError):
+        return None
+
+
+def normalize_column_name(column_name: object) -> str:
+    """
+    Normalize a column name across spaces, underscores, and letter case
+    """
+    return ''.join(
+        character
+        for character in str(column_name).casefold()
+        if character.isalnum()
+    )
+
+
+def extract_texts_from_dataframe(df: pd.DataFrame) -> List[str]:
+    """
+    Extract analyzable text from common social media export columns
+    """
+    normalized_columns = {
+        normalize_column_name(column): column
+        for column in df.columns
+    }
+    matching_columns = [
+        normalized_columns[column_key]
+        for column_key in TEXT_COLUMN_KEYS
+        if column_key in normalized_columns
+    ]
+
+    if matching_columns:
+        values = (
+            df[matching_columns]
+            .replace(r'^\s*$', pd.NA, regex=True)
+            .bfill(axis=1)
+            .iloc[:, 0]
+        )
+    else:
+        values = df.iloc[:, 0]
+
+    return (
+        values
+        .dropna()
+        .astype(str)
+        .str.strip()
+        .loc[lambda rows: rows != '']
+        .tolist()
+    )
 
 
 def create_results_dataframe(results: List[dict]) -> pd.DataFrame:
